@@ -191,3 +191,11 @@ export const GIFT_TOTAL = 37;
 // Vị trí các hộp (world noel): [x, y, z]. Điền từ plugins/GenNoel/data.db bằng tools/gift_spots.py.
 // Để trống thì trang không hiện điểm hộp quà.
 export const GIFT_SPOTS = [];
+
+// Parkour Cây Thông (world riêng): điểm bấm được trên cảnh 3D. pos = chỗ đứng, up = nhãn cao hơn bao nhiêu block
+export const PARKOUR_PINS = [
+  { label: 'Bắt đầu', pos: [13.5, 100, 0.5], up: 10, dist: 45,
+    title: 'Điểm bắt đầu', text: 'Nằm trong nhà tuyết dưới chân cây thông. Đi qua cổng parkour là tới đây, bước ra cửa nhà tuyết là bắt đầu leo.' },
+  { label: 'Đích', pos: [0.5, 215, 0.5], up: 4, dist: 40,
+    title: 'Đích trên đỉnh cây', text: 'Dẫm lên tấm đích trên đỉnh để về đích. Lần đầu về đích nhận 100 Xu. Đường leo có 7 đoạn, có điểm lưu giữa đường.' },
+];

@@ -11,7 +11,7 @@ import '@fontsource/chakra-petch/latin-700.css';
 import './style.css';
 import {
   DATES, CALENDAR_SPECIAL, FISH, FISH_LORE, YUKIO_RANKS, SHOP, PASS_MISSIONS, PASS_LEVELS, PASS_HIGHLIGHT, ZONES,
-  ITEMS, PLOTS, MOBS, SPRITE, GIFT_MODELS, GIFT_SPRITE, GIFT_HOLO, GIFT_TOTAL, GIFT_SPOTS,
+  ITEMS, PLOTS, PARKOUR_PINS, MOBS, SPRITE, GIFT_MODELS, GIFT_SPRITE, GIFT_HOLO, GIFT_TOTAL, GIFT_SPOTS,
 } from './data.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -309,11 +309,11 @@ $$('figure.shot').forEach((fig) => {
 
 // ---- Hình xoay 360 độ (ảnh ghép nhiều góc, kéo để xoay) ----
 const near = new IntersectionObserver((entries) => entries.forEach((en) => en.target._spin?.visible(en.isIntersecting)), { rootMargin: '200px' });
-function spinner(file, { frames, cols, label, tag = [], holo = [], small = false }) {
+function spinner(file, { frames, cols, label, tag = [], holo = [], small = false, fit: fitBox = false }) {
   const el = document.createElement('div');
   el.className = 'spin' + (small ? ' spin-small' : '');
   const fig = document.createElement('div');
-  fig.className = 'spin-fig';
+  fig.className = 'spin-fig' + (fitBox ? ' fit' : '');
   fig.tabIndex = small ? -1 : 0;
   fig.setAttribute('role', 'img');
   fig.setAttribute('aria-label', `${label}. Kéo sang trái phải hoặc dùng phím mũi tên để xoay.`);
@@ -335,18 +335,28 @@ function spinner(file, { frames, cols, label, tag = [], holo = [], small = false
     fig.appendChild(h);
   }
   const rows = Math.ceil(frames / cols);
-  let i = 0, loaded = false, playing = false, last = 0, idleUntil = 0, raf = 0, shown = false;
+  let i = 0, loaded = false, ratio = 1;
   const set = (k) => {
     i = ((Math.round(k) % frames) + frames) % frames;
     const c = i % cols, r = Math.floor(i / cols);
     img.style.backgroundPosition = `${cols > 1 ? (c / (cols - 1)) * 100 : 0}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%`;
+  };
+  // khung có chiều cao cố định (thẻ quái): thu ảnh vừa khít khung, không tràn ra ngoài
+  const fit = () => {
+    const w = fig.clientWidth, h = fig.clientHeight;
+    if (!fit.on || !w || !h) return;
+    const [iw, ih] = w / h > ratio ? [h * ratio, h] : [w, w / ratio];
+    img.style.width = iw + 'px';
+    img.style.height = ih + 'px';
   };
   const load = () => {
     if (loaded) return;
     loaded = true;
     const im = new Image();
     im.onload = () => {
-      img.style.aspectRatio = `${im.naturalWidth / cols} / ${im.naturalHeight / rows}`;
+      ratio = (im.naturalWidth / cols) / (im.naturalHeight / rows);
+      fit.on = getComputedStyle(fig).height !== 'auto' && fig.classList.contains('fit');
+      if (fit.on) { fit(); new ResizeObserver(fit).observe(fig); } else img.style.aspectRatio = String(ratio);
       img.style.backgroundImage = `url(${im.src})`;
       img.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
       el.classList.add('ready');
@@ -354,17 +364,8 @@ function spinner(file, { frames, cols, label, tag = [], holo = [], small = false
     };
     im.src = `/img/xoay/${file}.webp`;
   };
-  const loop = (t) => {
-    raf = 0;
-    if (!playing) return;
-    if (t > idleUntil && t - last > 110) { set(i + 1); last = t; }
-    raf = requestAnimationFrame(loop);
-  };
-  const play = (on) => {
-    playing = on && !reducedMotion && !small;
-    if (playing && !raf) raf = requestAnimationFrame(loop);
-  };
-  el._spin = { visible: (v) => { shown = v; if (v) load(); play(v); }, set, load };
+  // không tự xoay: người xem kéo mới xoay
+  el._spin = { visible: (v) => { if (v) load(); }, set, load };
   // kéo: mỗi 1/frames chiều rộng = 1 khung
   let sx = 0, si = 0, drag = false;
   fig.addEventListener('pointerdown', (e) => {
@@ -376,7 +377,6 @@ function spinner(file, { frames, cols, label, tag = [], holo = [], small = false
     if (!drag) return;
     const step = Math.max(6, fig.clientWidth / frames * 0.9);
     set(si - (e.clientX - sx) / step);
-    idleUntil = performance.now() + 3500;
   });
   const up = () => { drag = false; };
   fig.addEventListener('pointerup', up);
@@ -385,8 +385,7 @@ function spinner(file, { frames, cols, label, tag = [], holo = [], small = false
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       set(i + (e.key === 'ArrowLeft' ? 1 : -1));
-      idleUntil = performance.now() + 3500;
-      el.classList.add('used');
+        el.classList.add('used');
     }
   });
   near.observe(el);
@@ -399,7 +398,7 @@ $$('[data-mobs]').forEach((box) => {
   MOBS.filter((m) => m.where === kind).forEach((m) => {
     const card = document.createElement('div');
     card.className = 'mob' + (m.boss ? ' mob-boss' : '');
-    card.appendChild(spinner(m.id, { ...SPRITE, label: `Hình 3D ${m.name.replace(/&#?[0-9a-fA-F]{0,6}/g, '')}`, tag: [m.name] }));
+    card.appendChild(spinner(m.id, { ...SPRITE, fit: true, label: `Hình 3D ${m.name.replace(/&#?[0-9a-fA-F]{0,6}/g, '')}`, tag: [m.name] }));
     const info = document.createElement('div');
     info.className = 'mob-info';
     const hp = document.createElement('p');
@@ -591,6 +590,17 @@ function buildLabels(id) {
       scene.focus(p.pos[0], p.pos[1], p.pos[2], p.boss ? 70 : 55);
       vInfo.replaceChildren(plotInfo(p));
       vInfo.lastChild.remove();
+      vInfo.hidden = false;
+    }));
+  }
+  if (id === 'parkour') {
+    PARKOUR_PINS.forEach((p) => label(p.label, p.pos[0], p.pos[1] + p.up, p.pos[2], 'pin-plot pin-boss', () => {
+      scene.focus(p.pos[0], p.pos[1], p.pos[2], p.dist);
+      const h = document.createElement('h4');
+      h.textContent = p.title;
+      const t = document.createElement('p');
+      t.textContent = p.text;
+      vInfo.replaceChildren(h, t);
       vInfo.hidden = false;
     }));
   }
