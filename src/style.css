@@ -325,7 +325,7 @@ details[open] > summary::after { transform: rotate(45deg); }
 .hom { display: grid; gap: 16px; margin-top: 24px; }
 .hom > div:first-child { display: grid; gap: 8px; align-content: start; }
 .hom > div:first-child p { color: var(--muted); }
-.hom .set { margin-top: 0; }
+.hom .set { margin-top: 0; align-self: start; }
 
 /* lịch */
 .timeline { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 0; }
