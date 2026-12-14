@@ -302,9 +302,11 @@ $$('figure.shot').forEach((fig) => {
   img.decoding = 'async';
   img.width = 960;
   img.height = 540;
-  img.onload = () => { fig.classList.add('has-img'); fig.prepend(img); };
-  img.onerror = () => fig.classList.add('wait');
+  // ảnh phải nằm trong trang thì trình duyệt mới tải (loading=lazy bỏ qua ảnh chưa gắn vào trang)
+  img.onload = () => fig.classList.add('has-img');
+  img.onerror = () => { img.remove(); fig.classList.add('wait'); };
   img.src = `/shots/${fig.dataset.shot}.webp`;
+  fig.prepend(img);
 });
 
 // ---- Hình xoay 360 độ (ảnh ghép nhiều góc, kéo để xoay) ----
