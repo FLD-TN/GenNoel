@@ -725,5 +725,31 @@ function start3D() {
   return starting;
 }
 $('[data-zone-desc]').textContent = ZONE_DESC.quangtruong;
+
+// Nền đầu trang: Quảng Trường 3D xoay chậm. Máy yếu, điện thoại, tiết kiệm dữ liệu hoặc tắt chuyển động thì giữ ảnh tĩnh.
+async function startHero3D() {
+  const heroCanvas = $('[data-hero-canvas]');
+  if (!heroCanvas || SHOT || params.get('only') || lowPower || reducedMotion || navigator.connection?.saveData || !webglOK()) return;
+  try {
+    const { NoelScene } = await import('./scene.js');
+    const s = new NoelScene(heroCanvas, { zones: ZONES, lowPower: false, reducedMotion: false });
+    s.controls.enabled = false;
+    s.controls.autoRotate = true;
+    s.controls.autoRotateSpeed = 0.35;
+    await s.show('quangtruong');
+    s.draw();
+    hero.classList.add('is-3d');
+    let on = true;
+    const run = () => (on && !document.hidden ? s.start() : s.stop());
+    new IntersectionObserver(([en]) => { on = en.isIntersecting; run(); }).observe(hero);
+    document.addEventListener('visibilitychange', run);
+    run();
+  } catch {
+    // lỗi tải hoặc WebGL: giữ ảnh tĩnh
+  }
+}
+if (document.readyState === 'complete') startHero3D();
+else addEventListener('load', () => startHero3D(), { once: true });
+
 if (SHOT) start3D();
 else new IntersectionObserver(([en], obs) => { if (en.isIntersecting) { obs.disconnect(); start3D(); } }, { rootMargin: '300px' }).observe(viewer);
