@@ -247,6 +247,10 @@ kbd {
 .shot { margin: 0; border-radius: 10px; overflow: hidden; background: #1d3155; border: 1px solid var(--line); }
 .shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .shot figcaption { display: none; }
+.shot.has-img figcaption { display: block; padding: 8px 12px; font-size: 0.82rem; color: var(--dim); }
+.shot-gui { background: #0f1b31; }
+.shot-gui img { aspect-ratio: auto; height: auto; object-fit: contain; }
+.shots { display: grid; gap: 12px; margin-top: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; }
 .shot.wait {
   aspect-ratio: 16 / 9; display: grid; place-items: center; text-align: center;
   background:
@@ -268,7 +272,7 @@ kbd {
 .boss-body .tbl { margin: 10px 0; }
 
 /* Battle Pass */
-.pass-intro { display: grid; gap: 18px; margin-top: 24px; }
+.pass-intro { display: grid; gap: 18px; margin-top: 24px; align-items: start; }
 .premium { background: linear-gradient(135deg, rgba(255, 209, 102, 0.16), rgba(255, 209, 102, 0.04)); border: 1px solid rgba(255, 209, 102, 0.45); border-radius: 12px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
 .premium-price { color: var(--muted); }
 .premium-price b { font: 700 1.6rem var(--display); color: var(--star); margin-right: 4px; }
@@ -352,6 +356,7 @@ details[open] > summary::after { transform: rotate(45deg); }
   .act-wide { grid-column: 1 / -1; }
   .boss-body { grid-template-columns: 1fr 1fr; align-items: start; }
   .pass-intro { grid-template-columns: 1.4fr 1fr; }
+  .shots-split { grid-template-columns: 1.7fr 1fr; }
   .missions-cols { grid-template-columns: 1fr 1fr; }
   .hom { grid-template-columns: 1fr 1.3fr; }
   .timeline li { grid-template-columns: 120px 1fr; }
