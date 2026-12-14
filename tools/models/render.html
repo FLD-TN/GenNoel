@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Chụp ảnh xoay 360 độ của 1 model thành 1 tấm ghép (sprite sheet), in ra dạng data URL trong #out.
+     ?m=/.work/models/x.bbmodel&anim=idle&t=0&frames=32&size=320&cols=8&pitch=12&start=0&hide=a,b&zoom=1 -->
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<pre id="out"></pre>
+<script type="module">
+import * as THREE from '/node_modules/three/build/three.module.js';
+import { loadBBModel, loadJavaModel } from './bb.js';
+const q = new URLSearchParams(location.search);
+const N = +(q.get('frames') || 32), S = +(q.get('size') || 320), C = +(q.get('cols') || 8);
+const pitch = +(q.get('pitch') || 12) * Math.PI / 180;
+const start = +(q.get('start') || 0) * Math.PI / 180;
+const zoom = +(q.get('zoom') || 1);
+const src = q.get('m');
+try {
+  const json = await (await fetch(src)).json();
+  const model = src.endsWith('.json')
+    ? await loadJavaModel(json, src.slice(0, src.lastIndexOf('/') + 1))
+    : await loadBBModel(json, { anim: q.get('anim'), time: +(q.get('t') || 0), hide: (q.get('hide') || '').split(',').filter(Boolean) });
+  const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1);
+  r.setSize(S, S);
+  r.setClearColor(0x000000, 0);
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+  sun.position.set(0.4, 1, 0.8);
+  scene.add(sun);
+  const back = new THREE.DirectionalLight(0xbfd8ff, 0.6);
+  back.position.set(-0.6, 0.3, -1);
+  scene.add(back);
+  const pivot = new THREE.Group();
+  pivot.add(model);
+  scene.add(pivot);
+  // canh giữa theo khung bao lớn nhất khi xoay
+  const box = new THREE.Box3().setFromObject(model);
+  const ctr = box.getCenter(new THREE.Vector3());
+  model.position.x -= ctr.x; model.position.z -= ctr.z; model.position.y -= box.min.y;
+  model.updateMatrixWorld(true);
+  // camera vuông góc (orthographic), khung vừa khít mọi góc xoay
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -5000, 5000);
+  cam.position.set(0, Math.sin(pitch), Math.cos(pitch));
+  cam.lookAt(0, 0, 0);
+  cam.updateMatrixWorld();
+  const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+  const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < N; i++) {
+    pivot.rotation.y = start + i * Math.PI * 2 / N;
+    pivot.updateMatrixWorld(true);
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      const pos = o.geometry.attributes.position;
+      for (let k = 0; k < pos.count; k++) {
+        v.fromBufferAttribute(pos, k).applyMatrix4(o.matrixWorld);
+        const px = v.dot(right), py = v.dot(up);
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+      }
+    });
+  }
+  // ô ảnh chữ nhật theo dáng model (rồng dài thì ô dẹt), rộng S
+  const W = S, H = Math.round(S * Math.min(1.5, Math.max(0.45, (y1 - y0) / (x1 - x0))));
+  const hx = Math.max((x1 - x0) / 2, (y1 - y0) / 2 * W / H) * 1.06 / zoom, hy = hx * H / W;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  cam.left = cx - hx; cam.right = cx + hx; cam.bottom = cy - hy; cam.top = cy + hy;
+  cam.updateProjectionMatrix();
+  r.setSize(W, H);
+  const sheet = document.createElement('canvas');
+  const R = Math.ceil(N / C);
+  sheet.width = W * C; sheet.height = H * R;
+  const ctx = sheet.getContext('2d');
+  for (let i = 0; i < N; i++) {
+    pivot.rotation.y = start + i * Math.PI * 2 / N;
+    r.render(scene, cam);
+    ctx.drawImage(r.domElement, (i % C) * W, Math.floor(i / C) * H);
+  }
+  document.getElementById('out').textContent = sheet.toDataURL('image/png');
+} catch (e) {
+  document.getElementById('out').textContent = 'ERR ' + e.stack;
+}
+</script>

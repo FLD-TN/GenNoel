@@ -1,6 +1,6 @@
 """Turn a block dump (read_world.py npz) into a compact face mesh for the website.
 
-Usage: python mesh.py <in.npz> <client.jar> <out.bin> [x0 y0 z0 x1 y1 z1] [--shift dx dy dz]
+Usage: python mesh.py <in.npz> <client.jar> <out.bin> [x0 y0 z0 x1 y1 z1] [--no-down] [--quant N] [--strip-flat Y] [--cut x0 z0 x1 z1]... [--shift dx dy dz]
 
 Only faces that can be seen are kept, and neighbouring faces of the same colour are merged (greedy meshing).
 The file stores colours, not block names, so the map itself can not be rebuilt from it.
@@ -125,6 +125,11 @@ def greedy(mask_cols):
             yield u, v, w, h, c
 
 
+# block của núi / địa hình, giữ lại khi --cut
+NATURAL = {"stone", "andesite", "diorite", "granite", "snow_block", "powder_snow", "ice", "packed_ice", "blue_ice",
+           "calcite", "tuff", "deepslate"}
+
+
 def main():
     args = sys.argv[1:]
     shift = (0, 0, 0)
@@ -141,6 +146,11 @@ def main():
         i = args.index("--quant")
         quant = float(args[i + 1])
         del args[i:i + 2]
+    cuts = []
+    while "--cut" in args:
+        i = args.index("--cut")
+        cuts.append(tuple(int(a) for a in args[i + 1:i + 5]))
+        del args[i:i + 5]
     if "--shift" in args:
         i = args.index("--shift")
         shift = tuple(int(a) for a in args[i + 1:i + 4])
@@ -166,6 +176,16 @@ def main():
         sel = cm > strip_flat
         print("strip-flat removed", int((~sel).sum()), "blocks")
         xyz, pid = xyz[sel], pid[sel]
+    for (cx0, cz0, cx1, cz1) in cuts:
+        # bỏ công trình (ví dụ làng dân làng) trong vùng x z: cột nào không có đá / tuyết của núi thì bỏ cả cột
+        natural = np.array([b in NATURAL for b in bases])
+        inbox = (xyz[:, 0] >= cx0) & (xyz[:, 0] <= cx1) & (xyz[:, 2] >= cz0) & (xyz[:, 2] <= cz1)
+        key = (xyz[:, 0].astype(np.int64) << 32) + (xyz[:, 2].astype(np.int64) & 0xFFFFFFFF)
+        above = xyz[:, 1] > (strip_flat if strip_flat is not None else -10**9)  # nền phẳng không tính
+        keep_cols = set(np.unique(key[inbox & natural[pid] & above]).tolist())
+        drop = inbox & ~np.isin(key, list(keep_cols))
+        print("cut removed", int(drop.sum()), "blocks")
+        xyz, pid = xyz[~drop], pid[~drop]
 
     z = zipfile.ZipFile(jar)
     have = set(z.namelist())

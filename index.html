@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đêm Đông Băng Giá - Sự kiện Giáng Sinh GenPvP</title>
-<meta name="description" content="Sự kiện Giáng Sinh Đêm Đông Băng Giá trên GenPvP (mc.minerua.com), 15/12/2026 - 04/01/2027: Bông Tuyết, Ngôi Sao Giáng Sinh, Hộp Quà Rơi, Câu Cá Băng, Yêu Tinh, boss Yukio, Battle Pass Noel và Cửa Hàng Noel.">
+<meta name="description" content="Sự kiện Giáng Sinh Đêm Đông Băng Giá trên GenPvP (mc.minerua.com), 17:00 14/12/2026 - 04/01/2027: bản đồ 3D, Bông Tuyết, Ngôi Sao Giáng Sinh, Hộp Quà Rơi, Câu Cá Băng, Yêu Tinh, boss Yukio, Battle Pass Noel và Cửa Hàng Noel.">
 <meta name="theme-color" content="#13223d">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Đêm Đông Băng Giá - Sự kiện Giáng Sinh GenPvP">
-<meta property="og:description" content="15/12/2026 - 04/01/2027. Săn Yêu Tinh, câu cá băng, tìm Hộp Quà Rơi, đánh boss Yukio và đổi quà Noel. IP: mc.minerua.com">
+<meta property="og:description" content="17:00 14/12/2026 - 04/01/2027. Săn Yêu Tinh, câu cá băng, tìm Hộp Quà Rơi, đánh boss Yukio và đổi quà Noel. IP: mc.minerua.com">
 <meta property="og:image" content="/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,12 +19,23 @@
 <body>
 <a class="skip" href="#noi-dung">Bỏ qua, tới nội dung</a>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 48 48"><path d="M20 30V13a3 3 0 0 1 6 0v11l9 1.6c2.4.4 4 2.6 3.6 5l-1.6 8.4H21l-7.4-8a2.8 2.8 0 0 1 4-4Z" fill="#fff" stroke="#13223d" stroke-width="2" stroke-linejoin="round"/><path d="M8 13h6M8 13l3-3M8 13l3 3M40 13h-6M40 13l-3-3M40 13l-3 3" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+</svg>
+
 <header class="top" id="top">
   <a class="brand" href="#top" aria-label="Về đầu trang">GenPvP <span>Noel</span></a>
   <nav class="nav" aria-label="Mục trên trang">
     <a href="#bat-dau">Cách vào</a>
+    <a href="#ban-do">Bản đồ 3D</a>
     <a href="#tien-te">Tiền sự kiện</a>
-    <a href="#ban-do">Bản đồ</a>
     <a href="#hoat-dong">Hoạt động</a>
     <a href="#pass">Battle Pass</a>
     <a href="#cua-hang">Cửa hàng</a>
@@ -34,16 +45,15 @@
 </header>
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-stage">
+  <div class="hero-stage" aria-hidden="true">
     <img class="hero-poster" src="/img/hero-quang-truong.webp" width="1600" height="900" alt="" fetchpriority="high">
-    <canvas class="hero-canvas" aria-label="Mô hình 3D các khu của map sự kiện Noel. Bấm các nút khu bên dưới để đổi khu." role="img"></canvas>
-    <div class="hero-flash" aria-hidden="true"></div>
+    <div class="hero-snow"></div>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="hero-inner">
     <p class="hero-kicker">Sự kiện Giáng Sinh của GenPvP</p>
     <h1 id="hero-title">Đêm Đông<br>Băng Giá</h1>
-    <p class="hero-dates"><time datetime="2026-12-15">15/12/2026</time> - <time datetime="2027-01-04">04/01/2027</time></p>
+    <p class="hero-dates">Ra mắt <time datetime="2026-12-14T17:00+07:00">17:00 ngày 14/12/2026</time>, mở tới hết <time datetime="2027-01-04">04/01/2027</time></p>
     <div class="count">
       <p class="count-label" data-count-label>Sự kiện mở sau</p>
       <div class="count-boxes" data-count>
@@ -52,18 +62,9 @@
     </div>
     <div class="hero-actions">
       <button class="btn btn-main" type="button" data-copy="mc.minerua.com">Sao chép IP: <span translate="no">mc.minerua.com</span></button>
+      <a class="btn btn-ghost" href="#ban-do">Xem bản đồ 3D</a>
       <a class="btn btn-ghost" href="https://discord.gg/nxyguYa2N2" target="_blank" rel="noopener">Vào Discord</a>
     </div>
-  </div>
-  <div class="tour" role="group" aria-label="Xem khu trên mô hình 3D">
-    <p class="tour-now"><span data-zone-name>Quảng Trường</span> <code data-zone-warp translate="no">/warp noel</code></p>
-    <div class="tour-btns">
-      <button type="button" data-zone="quangtruong" aria-pressed="true">Quảng Trường</button>
-      <button type="button" data-zone="thunglung" aria-pressed="false">Thung Lũng Tuyết</button>
-      <button type="button" data-zone="boss" aria-pressed="false">Khu Boss</button>
-      <button type="button" data-zone="parkour" aria-pressed="false">Parkour</button>
-    </div>
-    <p class="tour-hint" data-hint hidden>Kéo chuột để xoay</p>
   </div>
 </section>
 
@@ -87,14 +88,81 @@
   </ol>
 </section>
 
+<section class="sec sec-map" id="ban-do" aria-labelledby="t-ban-do">
+  <h2 id="t-ban-do">Bản đồ 3D khu Noel</h2>
+  <p class="lead">Dựng lại từ map thật của server. Xem trước đường đi rồi hẵng vào game.</p>
+  <ol class="how" aria-label="Cách xem bản đồ">
+    <li><b>1</b><span>Bấm chọn khu muốn xem</span></li>
+    <li><b>2</b><span data-how-drag>Giữ chuột trái và kéo để xoay</span></li>
+    <li><b>3</b><span data-how-zoom>Dùng nút <i>Phóng to</i>, <i>Thu nhỏ</i> bên dưới</span></li>
+  </ol>
+
+  <div class="explorer">
+    <div class="picker" role="group" aria-label="Chọn khu muốn xem">
+      <button class="pick" type="button" data-zone="all" aria-pressed="false">
+        <img src="/img/toan-canh.webp" width="480" height="270" loading="lazy" alt="">
+        <span class="pick-text"><span class="pick-name">Toàn bộ khu Noel</span><span class="pick-sub">3 khu trên cùng 1 bản đồ</span></span>
+      </button>
+      <button class="pick" type="button" data-zone="quangtruong" aria-pressed="true">
+        <img src="/img/quang-truong.webp" width="960" height="600" loading="lazy" alt="">
+        <span class="pick-text"><span class="pick-name">Quảng Trường</span><span class="pick-sub">Nơi bắt đầu, có Ông Già Noel</span></span>
+      </button>
+      <button class="pick" type="button" data-zone="thunglung" aria-pressed="false">
+        <img src="/img/thung-lung-tuyet-3d.webp" width="960" height="600" loading="lazy" alt="">
+        <span class="pick-text"><span class="pick-name">Thung Lũng Tuyết</span><span class="pick-sub">9 bãi Yêu Tinh và bãi Thủ Lĩnh</span></span>
+      </button>
+      <button class="pick" type="button" data-zone="boss" aria-pressed="false">
+        <img src="/img/khu-boss.webp" width="960" height="600" loading="lazy" alt="">
+        <span class="pick-text"><span class="pick-name">Khu Boss Yukio</span><span class="pick-sub">Boss ra mỗi tối 21:30</span></span>
+      </button>
+      <button class="pick" type="button" data-zone="parkour" aria-pressed="false">
+        <img src="/img/parkour.webp" width="960" height="600" loading="lazy" alt="">
+        <span class="pick-text"><span class="pick-name">Parkour Cây Thông</span><span class="pick-sub">Leo lên đỉnh nhận 100 Xu</span></span>
+      </button>
+    </div>
+
+    <div class="viewer" data-viewer>
+      <div class="viewer-bar">
+        <p class="viewer-name"><span class="viewer-now">Đang xem:</span> <b data-zone-name>Quảng Trường</b> <button class="cmd" type="button" data-zone-warp data-copy="/warp noel" translate="no">/warp noel</button></p>
+        <button class="vbtn vbtn-full" type="button" data-full><svg aria-hidden="true"><use href="#i-full"/></svg><span>Toàn màn hình</span></button>
+        <button class="vbtn vbtn-close" type="button" data-close hidden><svg aria-hidden="true"><use href="#i-close"/></svg><span>Đóng</span></button>
+      </div>
+      <div class="viewer-stage">
+        <img class="viewer-poster" src="/img/quang-truong.webp" width="960" height="600" alt="" data-poster>
+        <canvas class="viewer-canvas" aria-label="Bản đồ 3D của khu đang chọn. Dùng các nút bên dưới để xoay và phóng to." role="img"></canvas>
+        <div class="viewer-labels" data-labels></div>
+        <div class="viewer-hint" data-hint>
+          <svg class="hint-hand" aria-hidden="true"><use href="#i-drag"/></svg>
+          <p data-hint-text>Giữ chuột trái và kéo để xoay bản đồ</p>
+        </div>
+        <p class="viewer-load" data-load>Đang tải bản đồ 3D...</p>
+        <div class="viewer-info" data-info hidden></div>
+      </div>
+      <div class="viewer-ctrl" role="group" aria-label="Điều khiển bản đồ">
+        <button class="vbtn" type="button" data-act="left"><svg aria-hidden="true"><use href="#i-left"/></svg><span>Xoay trái</span></button>
+        <button class="vbtn" type="button" data-act="right"><svg aria-hidden="true"><use href="#i-right"/></svg><span>Xoay phải</span></button>
+        <button class="vbtn" type="button" data-act="in"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Phóng to</span></button>
+        <button class="vbtn" type="button" data-act="out"><svg aria-hidden="true"><use href="#i-minus"/></svg><span>Thu nhỏ</span></button>
+        <button class="vbtn" type="button" data-act="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Về ban đầu</span></button>
+      </div>
+      <p class="viewer-desc" data-zone-desc></p>
+    </div>
+  </div>
+  <p class="note map-note">Bản đồ chỉ có hình khối, không có Yêu Tinh, NPC hay hộp quà. Xem hình quái và hộp quà ở phần Hoạt động.</p>
+</section>
+
 <section class="sec" id="tien-te" aria-labelledby="t-tien-te">
   <h2 id="t-tien-te">Hai loại tiền sự kiện</h2>
   <p class="lead">Làm hoạt động để nhận tiền, rồi đổi quà ở Cửa Hàng Noel.</p>
   <div class="cur">
     <article class="cur-card cur-snow">
       <h3>Bông Tuyết</h3>
+      <div class="cur-item">
+        <div class="mc-tip" data-item="wallet"></div>
+        <p class="note">Ví sự kiện trong <code translate="no">/noel</code> trông như thế này (số chỉ là ví dụ).</p>
+      </div>
       <ul class="facts">
-        <li>Lưu trong ví sự kiện, xem bằng <code translate="no">/noel</code></li>
+        <li>Không phải vật phẩm: lưu thẳng vào ví sự kiện</li>
         <li>Không chuyển cho người khác được</li>
         <li>Nhận từ Yêu Tinh, câu cá, nhiệm vụ, lịch quà, boss, Hộp Quà Rơi, Battle Pass</li>
       </ul>
@@ -109,8 +177,12 @@
     </article>
     <article class="cur-card cur-star">
       <h3>Ngôi Sao Giáng Sinh</h3>
+      <div class="cur-item">
+        <div class="mc-tip" data-item="star"></div>
+        <p class="note">Vật phẩm thật trong túi đồ, có ánh phù phép.</p>
+      </div>
       <ul class="facts">
-        <li>Vật phẩm trong túi, trao đổi được</li>
+        <li>Trao đổi được với người khác</li>
         <li><b>Không mất khi chết</b></li>
         <li>Dùng để đổi món hiếm: Rank Hero, giáp Rimeguard</li>
       </ul>
@@ -120,7 +192,7 @@
           <li>Boss Yukio hạng 1 - 3</li>
           <li>Lịch Quà Noel ngày 21/12, 24/12, 28/12, 01/01, 04/01</li>
           <li>Cá Ngôi Sao Bắc Cực</li>
-          <li>Đủ Hộp Quà Rơi</li>
+          <li>Tìm đủ Hộp Quà Rơi</li>
           <li>Battle Pass cấp 10, 18, 20, 26, 30</li>
         </ul>
       </div>
@@ -128,48 +200,9 @@
   </div>
 </section>
 
-<section class="sec" id="ban-do" aria-labelledby="t-ban-do">
-  <h2 id="t-ban-do">Bản đồ khu Noel</h2>
-  <p class="lead">Ba khu chính và một map parkour. Bấm lệnh để sao chép.</p>
-  <div class="zones">
-    <article class="zone">
-      <img src="/img/quang-truong.webp" width="960" height="600" loading="lazy" alt="Quảng Trường nhìn từ trên cao">
-      <div class="zone-body">
-        <h3>Quảng Trường</h3>
-        <button class="cmd" type="button" data-copy="/warp noel" translate="no">/warp noel</button>
-        <p>Nơi bắt đầu. Có Ông Già Noel để mở menu và trả Hộp Quà Rơi.</p>
-      </div>
-    </article>
-    <article class="zone">
-      <img src="/img/thung-lung-tuyet-3d.webp" width="960" height="600" loading="lazy" alt="Thung Lũng Tuyết nhìn từ trên cao">
-      <div class="zone-body">
-        <h3>Thung Lũng Tuyết</h3>
-        <button class="cmd" type="button" data-copy="/warp farmnoel" translate="no">/warp farmnoel</button>
-        <p>9 bãi Yêu Tinh và bãi Thủ Lĩnh Yêu Tinh. Nơi kiếm Bông Tuyết chính mỗi ngày.</p>
-        <a class="more" href="/img/thung-lung-tuyet-ban-do.webp" target="_blank" rel="noopener">Xem bản đồ 9 bãi</a>
-      </div>
-    </article>
-    <article class="zone">
-      <img src="/img/khu-boss.webp" width="960" height="600" loading="lazy" alt="Khu Boss Yukio trên cao">
-      <div class="zone-body">
-        <h3>Khu Boss Yukio</h3>
-        <button class="cmd" type="button" data-copy="/warp bossnoel" translate="no">/warp bossnoel</button>
-        <p>Boss Yukio xuất hiện mỗi tối lúc 21:30. Gây càng nhiều sát thương, quà càng lớn.</p>
-      </div>
-    </article>
-    <article class="zone">
-      <img src="/img/parkour.webp" width="960" height="600" loading="lazy" alt="Map parkour Cây Thông Khổng Lồ">
-      <div class="zone-body">
-        <h3>Parkour Cây Thông Khổng Lồ</h3>
-        <p>Leo từ chân lên đỉnh cây thông qua 7 đoạn, có điểm lưu. Về đích lần đầu nhận <b class="xu">100 Xu</b>.</p>
-      </div>
-    </article>
-  </div>
-</section>
-
 <section class="sec" id="hoat-dong" aria-labelledby="t-hoat-dong">
   <h2 id="t-hoat-dong">Hoạt động</h2>
-  <p class="lead">Mọi hoạt động có quà đều nằm trong khu Noel.</p>
+  <p class="lead">Mọi hoạt động có quà đều nằm trong khu Noel. Hình quái và hộp quà bên dưới kéo để xoay được.</p>
 
   <div class="acts">
     <article class="act act-wide act-quests" id="nhiem-vu">
@@ -185,24 +218,66 @@
     <article class="act act-wide" id="lich-qua">
       <h3>Lịch Quà Noel</h3>
       <p>Mỗi ngày vào server mở 1 ô quà, mỗi ô <b class="snow">1 Bông Tuyết</b>. Ô vàng có thêm quà. Bỏ lỡ ngày nào thì không mở lại được.</p>
-      <ol class="cal" data-cal aria-label="21 ô quà từ 15/12 tới 04/01"></ol>
+      <ol class="cal" data-cal aria-label="22 ô quà từ 14/12 tới 04/01"></ol>
     </article>
 
-    <article class="act" id="hop-qua">
-      <h3>Hộp Quà Rơi</h3>
-      <figure class="shot" data-shot="hop-qua-roi"><figcaption>Hộp Quà Rơi trong game</figcaption></figure>
-      <ol class="mini-steps">
-        <li>Tìm <b>37</b> hộp quà giấu khắp khu Noel. Chuột trái hoặc phải để nhặt.</li>
-        <li>Đủ 37 hộp thì mang về Ông Già Noel ở Quảng Trường.</li>
-      </ol>
-      <p class="reward-title">Quà khi đủ 37 hộp</p>
-      <ul class="rewards">
-        <li><b class="snow">30 Bông Tuyết</b></li>
-        <li><b class="star">1 Ngôi Sao Giáng Sinh</b></li>
-        <li>Thông báo khi vào máy chủ <span class="mc" data-mc="&amp;#55FF55Noel &amp;8(&amp;5Sử thi&amp;8)"></span></li>
-        <li>Emote <span class="mc" data-mc="&amp;#FFFFFFS&amp;#F4F9FCn&amp;#EAF3FAo&amp;#DFECF7w &amp;#CAE0F2A&amp;#BFDAF0n&amp;#B4D3EDg&amp;#AACDEBe&amp;#9FC7E8l &amp;8(&amp;#B57BFFSử Thi&amp;8)"></span></li>
-      </ul>
-      <p class="note">Hộp đã nhặt sẽ ẩn với bạn. Mỗi nick và mỗi mạng nhận quà 1 lần cả sự kiện.</p>
+    <article class="act act-wide act-gift" id="hop-qua">
+      <div class="gift-text">
+        <h3>Hộp Quà Rơi</h3>
+        <ol class="mini-steps">
+          <li>Tìm <b>37</b> hộp quà giấu khắp khu Noel. Chuột trái hoặc phải để nhặt.</li>
+          <li>Đủ 37 hộp thì mang về Ông Già Noel ở Quảng Trường.</li>
+        </ol>
+        <p class="note">Đi gần trong 12 block sẽ thấy hộp lấp lánh. Lại gần 5 block mới hiện chữ trên hộp. Hộp đã nhặt sẽ ẩn với bạn.</p>
+        <p class="reward-title">Quà khi đủ 37 hộp</p>
+        <ul class="rewards">
+          <li><b class="snow">30 Bông Tuyết</b></li>
+          <li><b class="star">1 Ngôi Sao Giáng Sinh</b></li>
+          <li>Thông báo khi vào máy chủ <span class="mc" data-mc="&amp;#55FF55Noel &amp;8(&amp;5Sử thi&amp;8)"></span></li>
+          <li>Emote <span class="mc" data-mc="&amp;#FFFFFFS&amp;#F4F9FCn&amp;#EAF3FAo&amp;#DFECF7w &amp;#CAE0F2A&amp;#BFDAF0n&amp;#B4D3EDg&amp;#AACDEBe&amp;#9FC7E8l &amp;8(&amp;#B57BFFSử Thi&amp;8)"></span></li>
+        </ul>
+        <p class="note">Mỗi nick và mỗi mạng nhận quà 1 lần cả sự kiện.</p>
+        <button class="btn btn-small" type="button" data-gift-map hidden>Xem chỗ có hộp quà trên bản đồ 3D</button>
+      </div>
+      <div class="gift-look">
+        <p class="look-title">Hộp quà trong game trông như thế này</p>
+        <div class="gift-main" data-gift-main></div>
+        <div class="gift-list" role="group" aria-label="Chọn kiểu hộp quà" data-gift-list></div>
+        <p class="note">Có 6 kiểu hộp. Mỗi chỗ giấu luôn là 1 kiểu cố định.</p>
+      </div>
+    </article>
+
+    <article class="act act-wide act-farm" id="yeu-tinh">
+      <h3>Yêu Tinh ở Thung Lũng Tuyết</h3>
+      <p>Tới bằng <button class="cmd" type="button" data-copy="/warp farmnoel" translate="no">/warp farmnoel</button>. 5 loại Yêu Tinh sống ở 9 bãi. Hạ Yêu Tinh có thể rơi <b class="snow">Bông Tuyết</b> và <b class="star">Táo Vàng</b>.</p>
+      <div class="farm">
+        <div class="farm-map">
+          <p class="look-title">Bản đồ bãi farm: bấm vào 1 bãi để xem</p>
+          <div class="farm-img" data-farm-map>
+            <img src="/img/thung-lung-ban-do.webp" width="1600" height="1132" loading="lazy" alt="Bản đồ Thung Lũng Tuyết nhìn từ trên cao, có 9 bãi Yêu Tinh và bãi Thủ Lĩnh">
+          </div>
+          <p class="note">Hướng bắc ở phía trên. Bãi 1, 5, 8 nằm trên bậc cao.</p>
+        </div>
+        <div class="farm-info" data-farm-info aria-live="polite"></div>
+      </div>
+      <p class="look-title">5 loại Yêu Tinh (kéo hình để xoay)</p>
+      <div class="mobs" data-mobs="farm"></div>
+      <p class="note">Mỗi ngày nhận tối đa 15 Bông Tuyết và 5 Táo Vàng từ Yêu Tinh (tính chung các nick cùng mạng).</p>
+    </article>
+
+    <article class="act" id="thu-linh">
+      <h3><span class="mc" data-mc="&amp;#7CFC9AThủ Lĩnh Yêu Tinh"></span></h3>
+      <div class="mobs mobs-one" data-mobs="thulinh"></div>
+      <p>Xuất hiện ngẫu nhiên mỗi 2 - 4 giờ ở bãi Thủ Lĩnh, phía bắc Thung Lũng Tuyết. Xem giờ ra tiếp theo trong <code translate="no">/noel</code>.</p>
+      <table class="tbl">
+        <caption class="sr">Quà Thủ Lĩnh Yêu Tinh</caption>
+        <thead><tr><th scope="col">Sát thương</th><th scope="col">Quà</th></tr></thead>
+        <tbody>
+          <tr><td>Hạng 1</td><td><b class="snow">4 Bông Tuyết</b>, <span class="mc" data-mc="&amp;fx1 &amp;#FFD166Táo Vàng"></span></td></tr>
+          <tr><td>Hạng 2 - 3</td><td><b class="snow">3 Bông Tuyết</b>, <span class="mc" data-mc="&amp;fx1 &amp;#FFD166Táo Vàng"></span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Cần gây từ 3% máu boss. Mỗi mạng nhận tối đa 2 lần mỗi ngày.</p>
     </article>
 
     <article class="act" id="cau-ca">
@@ -217,45 +292,21 @@
       <div class="table-wrap">
         <table class="tbl">
           <caption class="sr">Các loại cá</caption>
-          <thead><tr><th scope="col">Cá và độ hiếm</th><th scope="col">Phím</th><th scope="col">Quà thêm</th></tr></thead>
+          <thead><tr><th scope="col">Cá (bấm tên để xem)</th><th scope="col">Phím</th><th scope="col">Quà thêm</th></tr></thead>
           <tbody data-fish></tbody>
         </table>
       </div>
       <p class="note">Cá nhận được bán <b class="money">500.000$</b> mỗi con: cầm cá chuột phải để bán 1 con, Shift + chuột phải để bán cả xấp.</p>
     </article>
 
-    <article class="act" id="yeu-tinh">
-      <h3>Yêu Tinh</h3>
-      <figure class="shot" data-shot="yeu-tinh"><figcaption>Yêu Tinh trong game</figcaption></figure>
-      <p>5 loại Yêu Tinh sống ở 9 bãi của Thung Lũng Tuyết <code translate="no">/warp farmnoel</code>.</p>
-      <ul class="chips" data-goblins></ul>
-      <p>Hạ Yêu Tinh có thể rơi <b class="snow">Bông Tuyết</b> và <b class="star">Táo Vàng</b>.</p>
-      <p class="note">Mỗi ngày nhận tối đa 15 Bông Tuyết và 5 Táo Vàng từ Yêu Tinh (tính chung các nick cùng mạng).</p>
-    </article>
-
-    <article class="act" id="thu-linh">
-      <h3><span class="mc" data-mc="&amp;#7CFC9AThủ Lĩnh Yêu Tinh"></span></h3>
-      <figure class="shot" data-shot="thu-linh-yeu-tinh"><figcaption>Thủ Lĩnh Yêu Tinh trong game</figcaption></figure>
-      <p>Xuất hiện ngẫu nhiên mỗi 2 - 4 giờ ở bãi Thủ Lĩnh, Thung Lũng Tuyết. Xem giờ ra tiếp theo trong <code translate="no">/noel</code>.</p>
-      <table class="tbl">
-        <caption class="sr">Quà Thủ Lĩnh Yêu Tinh</caption>
-        <thead><tr><th scope="col">Sát thương</th><th scope="col">Quà</th></tr></thead>
-        <tbody>
-          <tr><td>Hạng 1</td><td><b class="snow">4 Bông Tuyết</b>, <span class="mc" data-mc="&amp;fx1 &amp;#FFD166Táo Vàng"></span></td></tr>
-          <tr><td>Hạng 2 - 3</td><td><b class="snow">3 Bông Tuyết</b>, <span class="mc" data-mc="&amp;fx1 &amp;#FFD166Táo Vàng"></span></td></tr>
-        </tbody>
-      </table>
-      <p class="note">Cần gây từ 3% máu boss. Mỗi mạng nhận tối đa 2 lần mỗi ngày.</p>
-    </article>
-
     <article class="act act-wide act-boss" id="yukio">
       <div class="boss-head">
         <h3><span class="mc" data-mc="&amp;#9FD8FFBoss Yukio"></span></h3>
-        <p class="boss-time">Mỗi tối <b>21:30</b> <code translate="no">/warp bossnoel</code></p>
+        <p class="boss-time">Mỗi tối <b>21:30</b> <button class="cmd" type="button" data-copy="/warp bossnoel" translate="no">/warp bossnoel</button></p>
         <p class="boss-next">Lần tới sau <b data-boss>--:--:--</b></p>
       </div>
       <div class="boss-body">
-        <figure class="shot" data-shot="boss-yukio"><figcaption>Boss Yukio trong game</figcaption></figure>
+        <div class="mobs mobs-one" data-mobs="boss"></div>
         <div>
           <p>Trong ngày sự kiện, ngoài quà riêng của boss, Yukio cho thêm quà Noel theo sát thương:</p>
           <table class="tbl">
@@ -284,7 +335,7 @@
     </div>
   </div>
   <div class="track-wrap">
-    <div class="track-legend" aria-hidden="true"><span class="lg-free">Thường</span><span class="lg-prem">Premium</span></div>
+    <div class="track-legend" aria-hidden="true"><span class="lg-free">Thường</span><span class="lg-prem">Premium</span><span class="lg-tip">Kéo ngang để xem hết 30 cấp</span></div>
     <ol class="track" data-track tabindex="0" aria-label="Quà 30 cấp Battle Pass, kéo ngang để xem"></ol>
   </div>
   <details class="missions">
@@ -296,16 +347,8 @@
 
 <section class="sec" id="cua-hang" aria-labelledby="t-cua-hang">
   <h2 id="t-cua-hang">Cửa Hàng Noel</h2>
-  <p class="lead">Mở bằng <code translate="no">/noel shop</code>. Số lần đổi tính cho cả sự kiện. Cửa hàng mở tới hết ngày 05/01/2027.</p>
+  <p class="lead">Mở bằng <code translate="no">/noel shop</code>. Tên và mô tả món hàng giống hệt trong game. Số lần đổi tính cho cả sự kiện. Cửa hàng mở tới hết ngày 05/01/2027.</p>
   <div class="shop" data-shop></div>
-  <aside class="set">
-    <h3>Hiệu ứng bộ <span class="mc" data-mc="&amp;#9EE4C2Rimeguard"></span></h3>
-    <p>Mỗi món Bảo Vệ IV, Bền Bỉ IV.</p>
-    <ul class="plain">
-      <li><b>2 món</b>: gây thêm <b class="red">+10%</b> sát thương</li>
-      <li><b>4 món</b>: nhận ít hơn <b class="red">10%</b> sát thương từ người chơi</li>
-    </ul>
-  </aside>
 </section>
 
 <section class="sec" id="hom-bac-cuc" aria-labelledby="t-hom">
@@ -335,7 +378,7 @@
 <section class="sec" id="lich" aria-labelledby="t-lich">
   <h2 id="t-lich">Lịch sự kiện</h2>
   <ol class="timeline">
-    <li><time datetime="2026-12-15">15/12</time><div><h3>Mở sự kiện</h3><p>Mở hết mọi hoạt động, cửa hàng và Battle Pass.</p></div></li>
+    <li><time datetime="2026-12-14T17:00+07:00">14/12 17:00</time><div><h3>Ra mắt sự kiện</h3><p>Mở hết mọi hoạt động, cửa hàng và Battle Pass.</p></div></li>
     <li><time>Mỗi tối</time><div><h3>21:30 boss Yukio</h3><p>Khu Boss <code translate="no">/warp bossnoel</code>.</p></div></li>
     <li><time datetime="2026-12-24">24/12</time><div><h3>Đêm Giáng Sinh</h3><p>Ô lịch quà có Ngôi Sao Giáng Sinh và Chìa Hòm Bắc Cực.</p></div></li>
     <li><time datetime="2027-01-01">01/01</time><div><h3>Năm mới 2027</h3><p>Ô lịch quà có Ngôi Sao Giáng Sinh và Chìa Hòm Bắc Cực.</p></div></li>
@@ -353,6 +396,7 @@
     <details><summary>Hôm nay đã nhận đủ Bông Tuyết ở Thung Lũng Tuyết thì làm gì tiếp?</summary><p>Câu cá ở Hồ Băng (giới hạn riêng 10), làm nhiệm vụ ngày, mở lịch quà, đánh boss Yukio. Nhiệm vụ, lịch quà và boss không tính vào giới hạn.</p></details>
     <details><summary>Mua Premium muộn có thiệt không?</summary><p>Không. Mua lúc nào cũng nhận lại quà Premium của mọi cấp đã đạt, miễn trước 00:00 ngày 06/01/2027.</p></details>
     <details><summary>Xem tiến độ ở đâu?</summary><p>Gõ <code translate="no">/noel</code>: ví, giới hạn còn lại hôm nay, nhiệm vụ, lịch quà, Battle Pass, số Hộp Quà Rơi đã tìm và giờ Thủ Lĩnh Yêu Tinh ra.</p></details>
+    <details><summary>Máy yếu, bản đồ 3D bị giật thì sao?</summary><p>Bấm chọn khu nhỏ hơn (Khu Boss, Parkour) hoặc kéo xuống xem ảnh và bảng bên dưới. Mọi thông tin quan trọng đều có chữ, không cần 3D.</p></details>
   </div>
 </section>
 
@@ -361,9 +405,10 @@
 <footer class="foot">
   <p class="foot-ip">IP <button class="ip" type="button" data-copy="mc.minerua.com" translate="no">mc.minerua.com</button> - bản 1.21.11</p>
   <p><a href="https://discord.gg/nxyguYa2N2" target="_blank" rel="noopener">Discord GenPvP</a></p>
-  <p class="note">Trang không liên kết với Mojang hay Microsoft. Mô hình 3D dựng từ map của server.</p>
+  <p class="note">Trang không liên kết với Mojang hay Microsoft. Bản đồ 3D dựng từ map của server. Model boss Yukio: Littleroom. Model Yêu Tinh: Amonde.</p>
 </footer>
 
+<div class="tip-pop" data-tip-pop hidden></div>
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 <script type="module" src="/src/main.js"></script>
 </body>

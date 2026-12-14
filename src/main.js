@@ -10,7 +10,8 @@ import '@fontsource/chakra-petch/latin-600.css';
 import '@fontsource/chakra-petch/latin-700.css';
 import './style.css';
 import {
-  DATES, CALENDAR_SPECIAL, FISH, GOBLINS, YUKIO_RANKS, SHOP, PASS_MISSIONS, PASS_LEVELS, PASS_HIGHLIGHT, ZONES,
+  DATES, CALENDAR_SPECIAL, FISH, FISH_LORE, YUKIO_RANKS, SHOP, PASS_MISSIONS, PASS_LEVELS, PASS_HIGHLIGHT, ZONES,
+  ITEMS, PLOTS, MOBS, SPRITE, GIFT_MODELS, GIFT_SPRITE, GIFT_HOLO, GIFT_TOTAL, GIFT_SPOTS,
 } from './data.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -132,11 +133,13 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-// ---- Lịch Quà Noel (21 ô) ----
+
+// ---- Lịch Quà Noel (14/12 - 04/01) ----
 const cal = $('[data-cal]');
 if (cal) {
   const todayVN = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
-  for (let t = Date.parse('2026-12-15T00:00:00Z'); t <= Date.parse('2027-01-04T00:00:00Z'); t += 86400000) {
+  const end = Date.parse(DATES.calendarTo + 'T00:00:00Z');
+  for (let t = Date.parse(DATES.calendarFrom + 'T00:00:00Z'); t <= end; t += 86400000) {
     const iso = new Date(t).toISOString().slice(0, 10);
     const [, m, d] = iso.split('-');
     const extra = CALENDAR_SPECIAL[iso];
@@ -148,22 +151,95 @@ if (cal) {
   }
 }
 
-// ---- Bảng cá, Yêu Tinh, boss ----
+// ---- Khung vật phẩm kiểu Minecraft (tên + lore đúng màu trong game) ----
+// Hình vật phẩm tự vẽ (không dùng texture của Mojang)
+const ICONS = {
+  snow: ['....aaaa....', '..aabbbbaa..', '.abbccbbbba.', '.abccbbbbba.', 'abbcbbbbbbda', 'abbbbbbbbbda',
+    'abbbbbbbbdda', 'abbbbbbbddda', '.abbbbbddda.', '.adbbdddda..', '..aaddddaa..', '....aaaa....'],
+  star: ['.....a......', '.....b......', '....abc.....', '....bcb.....', '.aabbcccbaa.', 'abbcccccccba',
+    '.aabbcccbaa.', '....bcb.....', '....abc.....', '.....b......', '.....a......', '............'],
+  fish: ['............', '..........a.', '...aaaa..ab.', '..abbbba.bb.', '.abcbbbbabb.', 'abbbbbbbbbb.',
+    'abbbbbbbbbb.', '.abbbbbbabb.', '..abbbba.bb.', '...aaaa..ab.', '..........a.', '............'],
+};
+const ICON_COL = {
+  snow: { a: '#5f7f9e', b: '#f4fbff', c: '#ffffff', d: '#b9d8ee' },
+  star: { a: '#b8860b', b: '#ffd166', c: '#fff6c9' },
+};
+function iconSVG(kind, color) {
+  const g = ICONS[kind];
+  const pal = ICON_COL[kind] || { a: '#1b2a44', b: color || '#9fd8ff', c: '#ffffff' };
+  let r = '';
+  g.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[ch]}"/>`; }));
+  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+function tipBox({ name, lore = [], icon, iconColor, glint }) {
+  const box = document.createElement('div');
+  box.className = 'tip-box';
+  if (icon) {
+    const ic = document.createElement('div');
+    ic.className = 'tip-icon' + (glint ? ' glint' : '');
+    ic.innerHTML = iconSVG(icon, iconColor);
+    box.appendChild(ic);
+  }
+  const txt = document.createElement('div');
+  txt.className = 'tip-text';
+  txt.appendChild(mcEl(name, 'p', 'tip-name'));
+  lore.forEach((l) => txt.appendChild(l ? mcEl(l, 'p', 'tip-line') : Object.assign(document.createElement('p'), { className: 'tip-gap' })));
+  box.appendChild(txt);
+  return box;
+}
+$$('[data-item]').forEach((el) => el.appendChild(tipBox(ITEMS[el.dataset.item])));
+
+// Khung nổi khi rê chuột / bấm vào tên (cá...)
+const pop = $('[data-tip-pop]');
+const tipData = [];
+let popFor = null;
+function showPop(btn) {
+  pop.replaceChildren(tipBox(tipData[+btn.dataset.tipI]));
+  pop.hidden = false;
+  const r = btn.getBoundingClientRect();
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  let x = Math.min(window.innerWidth - w - 8, Math.max(8, r.left));
+  let y = r.bottom + 6;
+  if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6);
+  pop.style.left = x + 'px';
+  pop.style.top = y + 'px';
+  popFor = btn;
+  btn.setAttribute('aria-expanded', 'true');
+}
+function hidePop() {
+  pop.hidden = true;
+  popFor?.setAttribute('aria-expanded', 'false');
+  popFor = null;
+}
+function tipButton(data, cls = '') {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tip-btn ' + cls;
+  b.dataset.tipI = String(tipData.push(data) - 1);
+  b.setAttribute('aria-expanded', 'false');
+  b.appendChild(mc(data.name));
+  b.addEventListener('mouseenter', () => showPop(b));
+  b.addEventListener('mouseleave', () => { if (popFor === b && !b.matches(':focus-visible')) hidePop(); });
+  b.addEventListener('focus', () => showPop(b));
+  b.addEventListener('blur', () => popFor === b && hidePop());
+  b.addEventListener('click', () => (popFor === b && !pop.hidden ? hidePop() : showPop(b)));
+  return b;
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hidePop(); });
+window.addEventListener('scroll', () => popFor && hidePop(), { passive: true });
+
+// ---- Bảng cá, boss ----
 const fishBody = $('[data-fish]');
 FISH.forEach((f) => {
   const tr = document.createElement('tr');
-  const td = (node) => { const c = document.createElement('td'); c.append(node); tr.appendChild(c); };
-  const name = mcEl(f.name, 'span', 'mc fish-name');
-  const rar = mcEl(f.rarity, 'span', 'sub');
   const cell = document.createElement('td');
-  cell.append(name, rar);
+  const lore = FISH_LORE.map((l) => l.replace('%rarity%', f.rarity));
+  cell.append(tipButton({ name: f.name, lore, icon: 'fish', iconColor: f.name.slice(1, 8).replace('#', '#') }, 'fish-name'), mcEl(f.rarity, 'span', 'sub'));
   tr.appendChild(cell);
-  td(document.createTextNode(String(f.moves)));
-  td(document.createTextNode(f.reward));
+  for (const v of [String(f.moves), f.reward]) { const c = document.createElement('td'); c.textContent = v; tr.appendChild(c); }
   fishBody.appendChild(tr);
 });
-const gob = $('[data-goblins]');
-GOBLINS.forEach((g) => { const li = document.createElement('li'); li.appendChild(mcEl(g.name)); gob.appendChild(li); });
 const yk = $('[data-yukio]');
 YUKIO_RANKS.forEach((r) => {
   const tr = document.createElement('tr');
@@ -204,27 +280,22 @@ PASS_MISSIONS.forEach((g) => {
   ms.appendChild(col);
 });
 
-// ---- Cửa hàng ----
+// ---- Cửa hàng: khung giống trong game + giá ----
 const shop = $('[data-shop]');
 SHOP.forEach((it) => {
   const card = document.createElement('article');
   card.className = 'item' + (it.tag ? ' item-' + it.tag : '');
-  card.appendChild(mcEl(it.name, 'h3', 'item-name'));
-  it.lore.forEach((l) => { const p = document.createElement('p'); p.className = 'item-lore'; p.textContent = l; card.appendChild(p); });
-  const price = document.createElement('p');
-  price.className = 'item-price';
-  price.innerHTML = `<b class="snow">${fmt.format(it.snow)} Bông Tuyết</b>${it.stars ? ` + <b class="star">${it.stars} Ngôi Sao</b>` : ''}`;
-  card.appendChild(price);
-  const lim = document.createElement('p');
-  lim.className = 'item-limit';
-  lim.textContent = `Đổi tối đa ${it.limit} lần`;
-  card.appendChild(lim);
+  card.appendChild(tipBox({ name: it.name, lore: it.lore }));
+  const foot = document.createElement('div');
+  foot.className = 'item-foot';
+  foot.innerHTML = `<p class="item-price"><b class="snow">${fmt.format(it.snow)} Bông Tuyết</b>${it.stars ? ` + <b class="star">${it.stars} Ngôi Sao</b>` : ''}</p>`
+    + `<p class="item-limit">Đổi tối đa ${it.limit} lần</p>`;
+  card.appendChild(foot);
   shop.appendChild(card);
 });
 
 // ---- Ảnh trong game: có file /shots/<tên>.webp thì hiện, chưa có thì hiện khung chờ ----
 $$('figure.shot').forEach((fig) => {
-  const name = fig.dataset.shot;
   const img = new Image();
   img.alt = fig.querySelector('figcaption')?.textContent || '';
   img.loading = 'lazy';
@@ -233,8 +304,196 @@ $$('figure.shot').forEach((fig) => {
   img.height = 540;
   img.onload = () => { fig.classList.add('has-img'); fig.prepend(img); };
   img.onerror = () => fig.classList.add('wait');
-  img.src = `/shots/${name}.webp`;
+  img.src = `/shots/${fig.dataset.shot}.webp`;
 });
+
+// ---- Hình xoay 360 độ (ảnh ghép nhiều góc, kéo để xoay) ----
+const near = new IntersectionObserver((entries) => entries.forEach((en) => en.target._spin?.visible(en.isIntersecting)), { rootMargin: '200px' });
+function spinner(file, { frames, cols, label, tag = [], holo = [], small = false }) {
+  const el = document.createElement('div');
+  el.className = 'spin' + (small ? ' spin-small' : '');
+  const fig = document.createElement('div');
+  fig.className = 'spin-fig';
+  fig.tabIndex = small ? -1 : 0;
+  fig.setAttribute('role', 'img');
+  fig.setAttribute('aria-label', `${label}. Kéo sang trái phải hoặc dùng phím mũi tên để xoay.`);
+  const lines = [...holo, ...tag];
+  if (lines.length) {
+    const t = document.createElement('div');
+    t.className = holo.length ? 'spin-holo' : 'spin-tag';
+    lines.forEach((l) => t.appendChild(mcEl(l, 'p')));
+    el.appendChild(t);
+  }
+  const img = document.createElement('div');
+  img.className = 'spin-img';
+  fig.appendChild(img);
+  el.appendChild(fig);
+  if (!small) {
+    const h = document.createElement('p');
+    h.className = 'spin-hint';
+    h.textContent = 'Kéo để xoay';
+    fig.appendChild(h);
+  }
+  const rows = Math.ceil(frames / cols);
+  let i = 0, loaded = false, playing = false, last = 0, idleUntil = 0, raf = 0, shown = false;
+  const set = (k) => {
+    i = ((Math.round(k) % frames) + frames) % frames;
+    const c = i % cols, r = Math.floor(i / cols);
+    img.style.backgroundPosition = `${cols > 1 ? (c / (cols - 1)) * 100 : 0}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%`;
+  };
+  const load = () => {
+    if (loaded) return;
+    loaded = true;
+    const im = new Image();
+    im.onload = () => {
+      img.style.aspectRatio = `${im.naturalWidth / cols} / ${im.naturalHeight / rows}`;
+      img.style.backgroundImage = `url(${im.src})`;
+      img.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+      el.classList.add('ready');
+      set(i);
+    };
+    im.src = `/img/xoay/${file}.webp`;
+  };
+  const loop = (t) => {
+    raf = 0;
+    if (!playing) return;
+    if (t > idleUntil && t - last > 110) { set(i + 1); last = t; }
+    raf = requestAnimationFrame(loop);
+  };
+  const play = (on) => {
+    playing = on && !reducedMotion && !small;
+    if (playing && !raf) raf = requestAnimationFrame(loop);
+  };
+  el._spin = { visible: (v) => { shown = v; if (v) load(); play(v); }, set, load };
+  // kéo: mỗi 1/frames chiều rộng = 1 khung
+  let sx = 0, si = 0, drag = false;
+  fig.addEventListener('pointerdown', (e) => {
+    drag = true; sx = e.clientX; si = i;
+    fig.setPointerCapture(e.pointerId);
+    el.classList.add('used');
+  });
+  fig.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const step = Math.max(6, fig.clientWidth / frames * 0.9);
+    set(si - (e.clientX - sx) / step);
+    idleUntil = performance.now() + 3500;
+  });
+  const up = () => { drag = false; };
+  fig.addEventListener('pointerup', up);
+  fig.addEventListener('pointercancel', up);
+  fig.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      set(i + (e.key === 'ArrowLeft' ? 1 : -1));
+      idleUntil = performance.now() + 3500;
+      el.classList.add('used');
+    }
+  });
+  near.observe(el);
+  return el;
+}
+
+// Quái và boss
+$$('[data-mobs]').forEach((box) => {
+  const kind = box.dataset.mobs;
+  MOBS.filter((m) => m.where === kind).forEach((m) => {
+    const card = document.createElement('div');
+    card.className = 'mob' + (m.boss ? ' mob-boss' : '');
+    card.appendChild(spinner(m.id, { ...SPRITE, label: `Hình 3D ${m.name.replace(/&#?[0-9a-fA-F]{0,6}/g, '')}`, tag: [m.name] }));
+    const info = document.createElement('div');
+    info.className = 'mob-info';
+    const hp = document.createElement('p');
+    hp.className = 'mob-hp';
+    hp.textContent = `${fmt.format(m.hp)} máu`;
+    const does = document.createElement('p');
+    does.className = 'mob-does';
+    does.textContent = m.does;
+    info.append(hp, does);
+    card.appendChild(info);
+    box.appendChild(card);
+  });
+});
+
+// Hộp Quà Rơi: 6 kiểu hộp, hộp lớn có chữ nổi như trong game
+const giftMain = $('[data-gift-main]');
+const giftList = $('[data-gift-list]');
+if (giftMain) {
+  const showGift = (id) => {
+    giftMain.replaceChildren(spinner(id, { ...GIFT_SPRITE, label: 'Hình 3D Hộp Quà Rơi', holo: GIFT_HOLO }));
+    $$('button', giftList).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gift === id)));
+  };
+  GIFT_MODELS.forEach((id, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.gift = id;
+    b.setAttribute('aria-label', `Kiểu hộp ${k + 1}`);
+    b.appendChild(spinner(id, { ...GIFT_SPRITE, label: `Kiểu hộp ${k + 1}`, small: true }));
+    b.addEventListener('click', () => showGift(id));
+    giftList.appendChild(b);
+  });
+  showGift(GIFT_MODELS[0]);
+}
+
+// ---- Bản đồ bãi farm Thung Lũng Tuyết (bấm từng bãi) ----
+const farmMap = $('[data-farm-map]');
+const farmInfo = $('[data-farm-info]');
+const GOB = MOBS.filter((m) => m.where === 'farm');
+function plotInfo(p) {
+  const wrap = document.createElement('div');
+  const h = document.createElement('h4');
+  h.textContent = p.boss ? 'Bãi Thủ Lĩnh Yêu Tinh' : p.label;
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = p.note;
+  wrap.append(h, n);
+  if (p.boss) {
+    const t = document.createElement('p');
+    t.innerHTML = '<span class="mc" style="color:#7CFC9A">Thủ Lĩnh Yêu Tinh</span> ra ngẫu nhiên mỗi 2 - 4 giờ, kèm Yêu Tinh đánh cùng. Xem giờ ra trong <code translate="no">/noel</code>.';
+    wrap.appendChild(t);
+  } else {
+    const groups = [['Hay gặp', [0]], ['Thỉnh thoảng', [1, 2]], ['Ít gặp', [3, 4]]];
+    const dl = document.createElement('dl');
+    dl.className = 'plot-mobs';
+    groups.forEach(([k, ids]) => {
+      const d = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.textContent = k;
+      const dd = document.createElement('dd');
+      ids.forEach((x, j) => { if (j) dd.append(', '); dd.appendChild(mcEl(GOB[x].name.replace('Yêu Tinh ', ''))); });
+      d.append(dt, dd);
+      dl.appendChild(d);
+    });
+    const t = document.createElement('p');
+    t.className = 'note';
+    t.textContent = 'Có người đứng gần thì quái mới ra. Tối đa 5 con một lúc, hạ xong 20 giây sau ra thêm.';
+    wrap.append(dl, t);
+  }
+  const go = document.createElement('button');
+  go.type = 'button';
+  go.className = 'btn btn-small';
+  go.textContent = 'Xem bãi này trên bản đồ 3D';
+  go.addEventListener('click', () => openPlot3D(p));
+  wrap.appendChild(go);
+  return wrap;
+}
+function pickPlot(p) {
+  $$('.plot', farmMap).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plot === p.id)));
+  farmInfo.replaceChildren(plotInfo(p));
+}
+if (farmMap) {
+  PLOTS.forEach((p) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'plot' + (p.boss ? ' plot-boss' : '');
+    b.dataset.plot = p.id;
+    b.style.cssText = `left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%`;
+    b.innerHTML = `<span>${p.label}</span>`;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => pickPlot(p));
+    farmMap.appendChild(b);
+  });
+  pickPlot(PLOTS[PLOTS.length - 1]);
+}
 
 // ---- Menu: đánh dấu mục đang xem ----
 const links = new Map($$('.nav a').map((a) => [a.getAttribute('href').slice(1), a]));
@@ -255,66 +514,204 @@ const top = $('.top');
 const hero = $('.hero');
 new IntersectionObserver(([en]) => top.classList.toggle('solid', !en.isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(hero);
 
-// ---- Cảnh 3D (tải sau khi trang đã hiện) ----
-const canvas = $('.hero-canvas');
-const zoneName = $('[data-zone-name]');
-const zoneWarp = $('[data-zone-warp]');
+// ---- Bản đồ 3D ----
+const ZONE_DESC = {
+  all: 'Cả 3 khu nằm chung 1 world. Bấm tên khu trên bản đồ để bay tới khu đó.',
+  quangtruong: 'Nơi bắt đầu. Có Ông Già Noel để mở menu và trả Hộp Quà Rơi.',
+  thunglung: 'Nơi kiếm Bông Tuyết chính mỗi ngày. Bấm biển tên bãi trên bản đồ để xem bãi đó.',
+  boss: 'Boss Yukio ra mỗi tối 21:30. Gây càng nhiều sát thương, quà càng lớn.',
+  parkour: 'Leo từ chân lên đỉnh cây thông qua 7 đoạn, có điểm lưu. Về đích lần đầu nhận 100 Xu.',
+};
+const viewer = $('[data-viewer]');
+const canvas = $('.viewer-canvas');
+const labels = $('[data-labels]');
+const vInfo = $('[data-info]');
+const hint = $('[data-hint]');
+const hintText = $('[data-hint-text]');
 const zoneBtns = $$('[data-zone]');
+const coarse = matchMedia('(pointer: coarse)').matches;
+const lowPower = matchMedia('(max-width: 760px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+let scene = null;
+let pending = null;
+let giftMode = false;
+if (coarse) {
+  hintText.textContent = 'Dùng các nút bên dưới để xoay. Bấm Toàn màn hình để xoay bằng ngón tay.';
+  $('[data-how-drag]').textContent = 'Dùng nút Xoay trái, Xoay phải';
+  $('[data-how-zoom]').innerHTML = 'Bấm <i>Toàn màn hình</i> để kéo bằng ngón tay';
+}
 function webglOK() {
   try {
     const c = document.createElement('canvas');
     return !!(c.getContext('webgl2') || c.getContext('webgl'));
   } catch { return false; }
 }
-const lowPower = matchMedia('(max-width: 760px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+function isFull() { return viewer.classList.contains('is-full'); }
+function setFull(on) {
+  viewer.classList.toggle('is-full', on);
+  document.documentElement.classList.toggle('lock', on);
+  $('[data-full]').hidden = on;
+  $('[data-close]').hidden = !on;
+  if (scene) {
+    scene.controls.enabled = !coarse || on;
+    scene.controls.enableZoom = on || wheelOn;
+  }
+  canvas.style.touchAction = coarse && !on ? 'pan-y' : 'none';
+  if (coarse) hintText.textContent = on ? 'Kéo 1 ngón để xoay, chụm 2 ngón để phóng to' : 'Dùng các nút bên dưới để xoay. Bấm Toàn màn hình để xoay bằng ngón tay.';
+  if (on) { hint.classList.remove('gone'); $('[data-close]').focus(); } else $('[data-full]').focus();
+}
+$('[data-full]').addEventListener('click', () => { setFull(true); start3D(); });
+$('[data-close]').addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isFull()) setFull(false); });
+// lăn chuột chỉ phóng to sau khi đã bấm vào bản đồ (để cuộn trang không bị kẹt)
+let wheelOn = false;
+canvas.addEventListener('pointerdown', () => {
+  if (!wheelOn && !coarse) { wheelOn = true; if (scene) scene.controls.enableZoom = true; }
+});
+document.addEventListener('pointerdown', (e) => {
+  if (wheelOn && !viewer.contains(e.target)) { wheelOn = false; if (scene && !isFull()) scene.controls.enableZoom = false; }
+});
 
-async function start3D() {
-  if (!webglOK()) { $('.tour').classList.add('no3d'); return; }
-  const { NoelScene } = await import('./scene.js');
-  const scene = new NoelScene(canvas, { zones: ZONES, lowPower: SHOT ? false : lowPower, reducedMotion: SHOT ? true : reducedMotion });
-  const first = SHOT || 'quangtruong';
-  let busy = false;
-  const flash = $('.hero-flash');
-  async function go(id) {
-    if (busy) return;
-    busy = true;
-    zoneBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === id)));
-    zoneName.textContent = ZONES[id].name;
-    zoneWarp.textContent = ZONES[id].warp;
-    zoneWarp.hidden = !ZONES[id].warp;
-    document.body.classList.add('zone-loading');
-    if (scene.current && !reducedMotion) { flash.classList.add('on'); await new Promise((r) => setTimeout(r, 280)); }
-    try {
-      await scene.show(id);
-    } catch (err) {
-      console.error(err);
-      say('Không tải được mô hình 3D, thử lại sau');
-    }
-    flash.classList.remove('on');
-    document.body.classList.remove('zone-loading');
-    document.body.classList.add('has3d');
-    busy = false;
+function label(text, x, y, z, cls, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pin ' + cls;
+  b.textContent = text;
+  b._p = [x, y, z];
+  b.addEventListener('click', onClick);
+  labels.appendChild(b);
+}
+function buildLabels(id) {
+  labels.replaceChildren();
+  vInfo.hidden = true;
+  if (id === 'all') {
+    ZONES.all.labels.forEach(([zid, x, y, z]) => label(ZONES[zid].name, x, y, z, 'pin-zone', () => go(zid)));
   }
-  zoneBtns.forEach((b) => b.addEventListener('click', () => go(b.dataset.zone)));
-  await go(first);
-  if (scene.controls) $('[data-hint]').hidden = false;
-  if (SHOT) {
-    document.body.classList.add('shot-mode');
-    scene.resize();
-    scene.draw();
-    document.body.dataset.ready = '1';
-    return;
+  if (id === 'thunglung') {
+    PLOTS.forEach((p) => label(p.label, p.pos[0], p.pos[1] + 6, p.pos[2], p.boss ? 'pin-plot pin-boss' : 'pin-plot', () => {
+      scene.focus(p.pos[0], p.pos[1], p.pos[2], p.boss ? 70 : 55);
+      vInfo.replaceChildren(plotInfo(p));
+      vInfo.lastChild.remove();
+      vInfo.hidden = false;
+    }));
   }
-  // chỉ vẽ khi phần đầu trang đang hiện và tab đang mở
-  let visible = true;
-  new IntersectionObserver(([en]) => {
-    visible = en.isIntersecting;
-    visible && !document.hidden ? scene.start() : scene.stop();
-  }).observe(hero);
-  document.addEventListener('visibilitychange', () => (visible && !document.hidden ? scene.start() : scene.stop()));
-  scene.start();
+  if (giftMode && id !== 'parkour') {
+    GIFT_SPOTS.forEach(([x, y, z], k) => label(String(k + 1), x + 0.5, y + 1.5, z + 0.5, 'pin-gift', () => scene.focus(x, y, z, 25)));
+  }
+}
+function placeLabels() {
+  for (const b of labels.children) {
+    const s = scene.project(...b._p);
+    if (!s || s[0] < -40 || s[1] < -20 || s[0] > canvas.clientWidth + 40 || s[1] > canvas.clientHeight + 20) { b.style.visibility = 'hidden'; continue; }
+    b.style.visibility = '';
+    b.style.transform = `translate(${s[0]}px, ${s[1]}px) translate(-50%, -100%)`;
+  }
 }
 
+let busy = false;
+async function go(id) {
+  pending = id;
+  zoneBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zone === id)));
+  $('[data-zone-name]').textContent = ZONES[id].name;
+  const warp = $('[data-zone-warp]');
+  warp.textContent = ZONES[id].warp;
+  warp.dataset.copy = ZONES[id].warp;
+  warp.hidden = !ZONES[id].warp;
+  $('[data-zone-desc]').textContent = ZONE_DESC[id];
+  const thumb = $(`[data-zone="${id}"] img`);
+  if (thumb && !scene) $('[data-poster]').src = thumb.src;
+  if (!scene || busy) return;
+  busy = true;
+  viewer.classList.add('loading');
+  try {
+    while (pending) {
+      const next = pending;
+      pending = null;
+      await scene.show(next);
+      buildLabels(next);
+    }
+  } catch (err) {
+    console.error(err);
+    say('Không tải được bản đồ 3D, thử lại sau');
+  }
+  viewer.classList.remove('loading');
+  viewer.classList.add('has3d');
+  busy = false;
+}
+zoneBtns.forEach((b) => b.addEventListener('click', () => {
+  go(b.dataset.zone);
+  start3D();
+  if (matchMedia('(max-width: 900px)').matches) viewer.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+}));
+$$('[data-act]').forEach((b) => b.addEventListener('click', () => {
+  if (!scene) return;
+  const a = b.dataset.act;
+  hint.classList.add('gone');
+  scene.controls.autoRotate = false;
+  if (a === 'left') scene.rotateBy(-Math.PI / 6);
+  if (a === 'right') scene.rotateBy(Math.PI / 6);
+  if (a === 'in') scene.zoomBy(0.7);
+  if (a === 'out') scene.zoomBy(1.4);
+  if (a === 'home') { scene.reset(); vInfo.hidden = true; }
+}));
+
+function openPlot3D(p) {
+  $('#ban-do').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+  start3D().then(async () => {
+    if (scene?.zoneId !== 'thunglung') { await go('thunglung'); }
+    const pin = [...labels.children].find((b) => b.textContent === p.label);
+    pin?.click();
+  });
+}
+
+const giftBtn = $('[data-gift-map]');
+if (GIFT_SPOTS.length) {
+  giftBtn.hidden = false;
+  giftBtn.textContent = `Xem ${GIFT_SPOTS.length} chỗ có hộp quà trên bản đồ 3D`;
+  giftBtn.addEventListener('click', async () => {
+    giftMode = true;
+    $('#ban-do').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    await start3D();
+    await go('all');
+  });
+}
+
+let starting = null;
+function start3D() {
+  if (starting) return starting;
+  starting = (async () => {
+    if (!webglOK()) { viewer.classList.add('no3d'); $('[data-load]').textContent = 'Máy hoặc trình duyệt này chưa xem được 3D. Ảnh bên trên là khu đang chọn.'; return; }
+    const { NoelScene } = await import('./scene.js');
+    scene = new NoelScene(canvas, {
+      zones: ZONES,
+      lowPower: SHOT ? false : lowPower,
+      reducedMotion: SHOT ? true : reducedMotion,
+      onFrame: () => placeLabels(),
+      onInteract: () => hint.classList.add('gone'),
+    });
+    scene.controls.enabled = !coarse || isFull();
+    scene.controls.enableZoom = isFull() || wheelOn;
+    canvas.style.touchAction = coarse && !isFull() ? 'pan-y' : 'none';
+    const first = SHOT || $('[data-zone][aria-pressed="true"]')?.dataset.zone || 'quangtruong';
+    await go(first);
+    if (SHOT) {
+      document.body.classList.add('shot-mode');
+      viewer.classList.add('is-full');
+      scene.resize();
+      scene.draw();
+      placeLabels();
+      document.body.dataset.ready = '1';
+      return;
+    }
+    let visible = true;
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      visible && !document.hidden ? scene.start() : scene.stop();
+    }).observe(viewer);
+    document.addEventListener('visibilitychange', () => (visible && !document.hidden ? scene.start() : scene.stop()));
+    scene.start();
+  })();
+  return starting;
+}
+$('[data-zone-desc]').textContent = ZONE_DESC.quangtruong;
 if (SHOT) start3D();
-else if ('requestIdleCallback' in window) requestIdleCallback(() => start3D(), { timeout: 1500 });
-else setTimeout(start3D, 300);
+else new IntersectionObserver(([en], obs) => { if (en.isIntersecting) { obs.disconnect(); start3D(); } }, { rootMargin: '300px' }).observe(viewer);

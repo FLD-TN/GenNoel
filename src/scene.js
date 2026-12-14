@@ -183,14 +183,16 @@ void main(){
 }
 
 export class NoelScene {
-  constructor(canvas, { zones, lowPower = false, reducedMotion = false, onZoneReady } = {}) {
+  constructor(canvas, { zones, lowPower = false, reducedMotion = false, onFrame, onInteract } = {}) {
     this.canvas = canvas;
     this.zones = zones;
     this.lowPower = lowPower;
     this.reducedMotion = reducedMotion;
-    this.onZoneReady = onZoneReady;
+    this.onFrame = onFrame;
+    this.onInteract = onInteract;
     this.cache = new Map();
-    this.current = null;
+    this.shown = [];
+    this.zoneId = null;
     this.running = false;
 
     const r = (this.renderer = new THREE.WebGLRenderer({
@@ -212,22 +214,27 @@ export class NoelScene {
     moon.position.set(-0.6, 1, 0.35);
     scene.add(moon);
 
-    this.camera = new THREE.PerspectiveCamera(40, 1, 1, 2000);
-    this.controls = null;
-    if (!lowPower && matchMedia('(pointer: fine)').matches) {
-      const c = (this.controls = new OrbitControls(this.camera, canvas));
-      c.enableDamping = true;
-      c.enableZoom = false;
-      c.enablePan = false;
-      c.rotateSpeed = 0.5;
-      c.minPolarAngle = 0.35;
-      c.maxPolarAngle = 1.35;
-      c.autoRotateSpeed = 0.35;
-      c.autoRotate = !reducedMotion;
-      canvas.style.touchAction = 'pan-y';
-    }
-    this.target = new THREE.Vector3();
-    this.angle = 0;
+    this.camera = new THREE.PerspectiveCamera(40, 1, 1, 4000);
+    // Chuột trái kéo = xoay, chuột phải kéo = dời, lăn = phóng to (chỉ khi đã bấm vào bản đồ). Cảm ứng: 1 ngón xoay, 2 ngón phóng to.
+    const c = (this.controls = new OrbitControls(this.camera, canvas));
+    c.enableDamping = true;
+    c.dampingFactor = 0.08;
+    c.rotateSpeed = 0.6;
+    c.zoomSpeed = 1.1;
+    c.panSpeed = 0.8;
+    c.screenSpacePanning = false;
+    c.minPolarAngle = 0.12;
+    c.maxPolarAngle = 1.48;
+    c.autoRotateSpeed = 0.5;
+    c.autoRotate = !reducedMotion;
+    c.enableZoom = false;
+    c.addEventListener('start', () => {
+      this.fly = null;
+      if (c.autoRotate) c.autoRotate = false;
+      this.onInteract?.();
+    });
+    this.target = c.target;
+    this.fly = null;
 
     this.matSolid = blockMaterial();
     this.matGlass = blockMaterial({ transparent: true, opacity: 0.42, depthWrite: false });
@@ -245,14 +252,16 @@ export class NoelScene {
 
     this.timer = new THREE.Timer();
     this.timer.connect(document);
+    this._v = new THREE.Vector3();
     this.resize();
-    this._onResize = () => this.resize();
-    window.addEventListener('resize', this._onResize);
+    this._ro = new ResizeObserver(() => this.resize());
+    this._ro.observe(canvas);
   }
 
   resize() {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
+    if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     if (this.composer) this.composer.setSize(w, h);
     this.camera.aspect = w / h;
@@ -285,43 +294,81 @@ export class NoelScene {
     group.position.set(...vox.origin);
     group.visible = false;
     this.scene.add(group);
-    const entry = { group, z };
-    this.cache.set(id, entry);
-    return entry;
+    this.cache.set(id, group);
+    return group;
   }
 
   // Chuyển sang khu id; camera đặt theo z.view: [tâm x y z, khoảng cách, độ cao (rad), góc bắt đầu (rad)]
   async show(id) {
-    const entry = await this.loadZone(id);
-    if (this.current) this.current.group.visible = false;
-    entry.group.visible = true;
-    this.current = entry;
-    const [tx, ty, tz, dist, elev, start] = entry.z.view;
-    this.target.set(tx, ty, tz);
-    this.dist = dist;
-    this.elev = elev;
-    this.angle = start;
-    this.placeCamera();
-    if (this.controls) {
-      this.controls.target.copy(this.target);
-      this.controls.update();
-    }
-    this.snow.material.uniforms.uCenter.value.copy(this.target);
-    this.snow.material.uniforms.uSize.value = Math.max(120, dist * 1.2);
-    this.scene.fog.density = entry.z.fog ?? 0.0042;
-    this.matGlass.opacity = entry.z.glass ?? 0.42;
-    this.renderOnce();
-    this.onZoneReady?.(id);
+    const z = this.zones[id];
+    const parts = z.parts || [id];
+    const groups = await Promise.all(parts.map((p) => this.loadZone(p)));
+    this.shown.forEach((g) => (g.visible = false));
+    groups.forEach((g) => (g.visible = true));
+    this.shown = groups;
+    this.zoneId = id;
+    this.home = z.view;
+    this.scene.fog.density = z.fog ?? 0.0042;
+    this.matGlass.opacity = z.glass ?? 0.42;
+    this.reset(true);
   }
 
-  placeCamera() {
-    const { dist, elev, angle } = this;
-    this.camera.position.set(
-      this.target.x + Math.cos(angle) * Math.cos(elev) * dist,
-      this.target.y + Math.sin(elev) * dist,
-      this.target.z + Math.sin(angle) * Math.cos(elev) * dist
+  // Về góc nhìn ban đầu của khu (instant = không bay)
+  reset(instant = false) {
+    const [tx, ty, tz, dist, elev, start] = this.home;
+    const c = this.controls;
+    c.minDistance = Math.max(12, dist * 0.08);
+    c.maxDistance = dist * 1.7;
+    const pos = new THREE.Vector3(
+      tx + Math.cos(start) * Math.cos(elev) * dist,
+      ty + Math.sin(elev) * dist,
+      tz + Math.sin(start) * Math.cos(elev) * dist
     );
-    this.camera.lookAt(this.target);
+    this.goTo(new THREE.Vector3(tx, ty, tz), pos, instant);
+    this.snow.material.uniforms.uSize.value = Math.max(120, Math.min(dist * 1.2, 600));
+  }
+
+  // Bay tới nhìn điểm (x y z) từ khoảng cách dist, giữ hướng đang nhìn
+  focus(x, y, z, dist) {
+    const t = new THREE.Vector3(x, y, z);
+    const dir = this.camera.position.clone().sub(this.target).normalize();
+    if (dir.y < 0.45) { dir.y = 0.45; dir.normalize(); }
+    this.goTo(t, t.clone().add(dir.multiplyScalar(dist)), this.reducedMotion);
+  }
+
+  goTo(target, pos, instant) {
+    if (instant) {
+      this.fly = null;
+      this.target.copy(target);
+      this.camera.position.copy(pos);
+      this.camera.lookAt(target);
+      this.controls.update();
+      this.renderOnce();
+    } else {
+      this.fly = { t0: this.target.clone(), p0: this.camera.position.clone(), t1: target, p1: pos, k: 0 };
+    }
+  }
+
+  // Nút xoay: góc (rad) quanh tâm đang nhìn
+  rotateBy(a) {
+    const off = this.camera.position.clone().sub(this.target);
+    off.applyAxisAngle(new THREE.Vector3(0, 1, 0), a);
+    this.goTo(this.target.clone(), this.target.clone().add(off), this.reducedMotion);
+  }
+
+  // Nút phóng to / thu nhỏ: f < 1 = lại gần
+  zoomBy(f) {
+    const c = this.controls;
+    const off = this.camera.position.clone().sub(this.target);
+    const d = THREE.MathUtils.clamp(off.length() * f, c.minDistance, c.maxDistance);
+    this.goTo(this.target.clone(), this.target.clone().add(off.setLength(d)), this.reducedMotion);
+  }
+
+  // Toạ độ màn hình (px trong canvas) của 1 điểm, null nếu ở sau camera
+  project(x, y, z) {
+    const v = this._v.set(x, y, z).project(this.camera);
+    if (v.z > 1) return null;
+    return [(v.x + 1) / 2 * this.canvas.clientWidth, (1 - v.y) / 2 * this.canvas.clientHeight];
   }
 
   frame() {
@@ -329,13 +376,18 @@ export class NoelScene {
     const dt = Math.min(this.timer.getDelta(), 0.1);
     const t = this.timer.getElapsed();
     if (!this.reducedMotion) this.snow.material.uniforms.uTime.value = t;
-    if (this.controls) {
-      this.controls.update(dt);
-    } else if (!this.reducedMotion) {
-      this.angle += dt * 0.06;
-      this.placeCamera();
+    if (this.fly) {
+      const f = this.fly;
+      f.k = Math.min(1, f.k + dt / 0.9);
+      const e = f.k < 0.5 ? 4 * f.k ** 3 : 1 - (-2 * f.k + 2) ** 3 / 2;
+      this.target.lerpVectors(f.t0, f.t1, e);
+      this.camera.position.lerpVectors(f.p0, f.p1, e);
+      if (f.k >= 1) this.fly = null;
     }
+    this.controls.update(dt);
+    this.snow.material.uniforms.uCenter.value.copy(this.target);
     this.draw();
+    this.onFrame?.();
   }
 
   draw() {
@@ -344,11 +396,11 @@ export class NoelScene {
   }
 
   renderOnce() {
-    if (this.current && !this.running) this.draw();
+    if (this.shown.length && !this.running) { this.draw(); this.onFrame?.(); }
   }
 
   start() {
-    if (this.running || this.reducedMotion) return;
+    if (this.running) return;
     this.running = true;
     this.renderer.setAnimationLoop(() => this.frame());
   }
